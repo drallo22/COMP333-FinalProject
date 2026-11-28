@@ -9,7 +9,7 @@ COMP 333 — Fall 2026 — Concordia University
 | integration | TBD |
 | cleaning | TBD |
 | transformation | TBD |
-| feature_selection | TBD |
+| feature_selection | Kevin Kerr |
 | modeling | Malak |
 | testing | TBD |
 
