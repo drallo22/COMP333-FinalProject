@@ -1,0 +1,6 @@
+# Initial suggested dependencies; refine and pin tested versions before submission.
+pandas
+numpy
+scikit-learn
+jupyter
+pyarrow
