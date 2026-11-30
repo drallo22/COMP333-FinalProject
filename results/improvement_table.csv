@@ -1,4 +1,4 @@
 stage,baseline_f1,stage_f1,delta_from_baseline
-cleaning,,,
-transformation,,,
-feature_selection,,,
+cleaning,0.585846,,
+transformation,0.585846,,
+feature_selection,0.585846,,
