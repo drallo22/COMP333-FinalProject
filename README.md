@@ -12,7 +12,7 @@ We use Claude and Codex to compare methods for predicting whether a police-repor
 2. From the project root, install dependencies with `python -m pip install -r requirements.txt`.
 3. Run the [final notebook](notebooks/final_pipeline.ipynb). In Colab, make the project folder available to the runtime and set it as the working directory.
 
-The notebook builds and exports the integrated data, then evaluates the baseline using the fixed splits. The reference is **0.585846 validation F1**. Each preparation stage builds on the previous one and compares its score with that baseline. The test set is reserved for final evaluation.
+The notebook builds and exports the integrated data, generates the fixed splits from the original integrated dataset, and evaluates the baseline. The reference is **0.585846 validation F1**. Each preparation stage builds on the previous one, reuses those splits, and compares its score with the baseline. The test set is reserved for final evaluation.
 
 ## Project records
 

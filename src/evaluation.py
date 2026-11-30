@@ -49,19 +49,10 @@ def load_data(path="data/integrated/collisions_2025.parquet"):
     return collisions.drop(columns=casualty + factors + roadway_ids + undated_traffic), target
 
 
-def get_split_ids(target, path="data/splits.csv"):
-    """Read the fixed manifest and return ordered crash IDs for each split."""
-    manifest = pd.read_csv(path, dtype={"crash_id": str, "split": str}).set_index("crash_id")
-    if (
-        not manifest.index.is_unique
-        or not target.index.is_unique
-        or set(manifest.index) != set(target.index)
-        or set(manifest["split"]) != {"train", "validation", "test"}
-    ):
-        raise ValueError("The split manifest must assign every crash ID to exactly one split.")
-
-    # The CSV fixes membership but is sorted by ID. Replay the verified split
-    # solely to recover the original training and validation row order.
+def get_split_ids(target):
+    """Return ordered split IDs from the full original target, before preparation."""
+    if not target.index.is_unique or target.index.hasnans:
+        raise ValueError("The target must have unique, nonmissing crash IDs.")
     target = target.sort_index()
     train, holdout = train_test_split(
         target.index.to_numpy(), test_size=0.30, stratify=target, random_state=SEED,
@@ -69,11 +60,7 @@ def get_split_ids(target, path="data/splits.csv"):
     validation, test = train_test_split(
         holdout, test_size=0.5, stratify=target.loc[holdout], random_state=SEED,
     )
-    splits = {"train": train, "validation": validation, "test": test}
-    for name, ids in splits.items():
-        if set(ids) != set(manifest.index[manifest["split"].eq(name)]):
-            raise ValueError(f"The saved {name} assignment differs from the verified baseline.")
-    return splits
+    return {"train": train, "validation": validation, "test": test}
 
 
 def _as_categories(frame):

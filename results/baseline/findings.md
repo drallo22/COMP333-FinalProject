@@ -31,12 +31,16 @@ We also excluded casualty counts, record identifiers and traffic estimates with 
 
 We decided to perform cumulative preparation comparisons rather than independent experiments. Each preparation stage builds on the previous stage, while its improvement is measured against the original baseline.
 
+Initially, we stored split assignments in a CSV file to ensure consistency across preparation stages. Upon reviewing the implementation, we determined that this file was redundant because the shared splitting function already generated reproducible assignments using sorted collision IDs, stratification and a fixed random seed of 42.
+
+We removed the CSV dependency to simplify the implementation. All split assignments, validation predictions and baseline evaluation scores were verified to remain unchanged.
+
 ## Final Methodology
 
 - Class 0: No injuries or fatalities.
 - Class 1: At least one injury or fatality.
 - Stratified 70/15/15 train, validation and test split.
-- Random seed: 42.
+- Sort by `crash_id` and use seed 42 for both stratified split steps.
 - Evaluation metric: Binary F1 for class 1.
 - Prediction threshold: 0.5.
 - Classifier: L2 logistic regression with liblinear, C=1.0, max_iter=1000 and balanced class weights.
@@ -55,9 +59,7 @@ The integrated dataset contains 85,559 collisions, divided as follows:
 | Validation | 7,220 | 5,614 | 12,834 |
 | Test | 7,220 | 5,614 | 12,834 |
 
-Split assignments were saved by crash ID to ensure consistent evaluation throughout the project.
-
-An independent execution reproduced the split assignments, validation predictions and evaluation scores exactly.
+Generate the split IDs from the original integrated dataset before any data preparation. We checked all 85,559 generated assignments against the former CSV and each split's row order against the verified run before removing the file. Rerunning the notebooks without the CSV reproduced every validation prediction and the exact F1 of 0.5858458205452247.
 
 The classifier converged in six solver iterations without convergence warnings. The test set was not scored.
 

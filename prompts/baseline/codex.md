@@ -158,3 +158,46 @@ Added [src/evaluation.py](/Users/davidrallo/Documents/COMP333-FinalProject/src/e
 I reran the original notebook and the extracted implementation independently. They produced **identical probabilities and class predictions for all 12,834 validation crashes**. Validation F1 was **0.585846**, precision was **0.593887**, recall was **0.578019**, and **ΔF1 was exactly 0**. The confusion matrices matched too.
 
 The baseline notebook and split manifest are unchanged. The test set was left unscored.
+
+## Prompt 4
+
+Simplify our shared splitting methodology by removing the dependency on data/splits.csv.
+
+
+
+The existing get_split_ids() function in src/evaluation.py already regenerates the deterministic splits. Retain that exact splitting algorithm, sorting by crash_id and using stratified 70/15/15 splitting with seed 42.
+
+
+
+Before deleting splits.csv, verify that the generated split assignments and ordering exactly match the existing verified splits.
+
+
+
+Update:
+
+- src/evaluation.py
+- notebooks/final_pipeline.ipynb
+- results/baseline/comparison.ipynb
+- All relevant README and findings documentation.
+
+Remove data/splits.csv once verification is successful.
+
+
+
+Verify that the baseline reproduces the exact same validation predictions and F1 of 0.5858458205452247.
+
+
+
+Ensure teammates generate their splits from the original integrated dataset before applying any data preparation.
+
+
+
+Do not change any other aspects of the methodology, classifier, preprocessing or integration. Do not score the test set or modify historical LLM prompt logs.
+
+## Response 4
+
+Removed `data/splits.csv` after verifying that the regenerated splits matched **all 85,559 assignments and the exact row order within each split**.
+
+Both notebooks ran without the CSV and reproduced all **12,834 validation predictions** and the exact F1 of **0.5858458205452247**. The shared code and docs now direct teammates to generate the stratified 70/15/15 splits from the full original integrated dataset, sorted by `crash_id` with seed 42, before applying any data preparation.
+
+The classifier, preprocessing, integration, and historical prompt logs are unchanged. The test set was left unscored.
