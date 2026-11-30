@@ -8,9 +8,8 @@ We use Claude and Codex to compare methods for predicting whether a police-repor
 
 ## Run the pipeline
 
-1. Make the raw snapshots available under `data/raw/`. See the [data guide](data/README.md).
-2. From the project root, install dependencies with `python -m pip install -r requirements.txt`.
-3. Run the [final notebook](notebooks/final_pipeline.ipynb). In Colab, make the project folder available to the runtime and set it as the working directory.
+- **Colab:** Once the project is on `main`, open the [final notebook](notebooks/final_pipeline.ipynb) and run all cells. Setup clones the public repo's default branch and installs the dependencies.
+- **Local:** From your checkout, install dependencies with `python -m pip install -r requirements.txt`, then run the final notebook. See the [data guide](data/README.md) for the raw inputs.
 
 The notebook builds and exports the integrated data, generates the fixed splits from the original integrated dataset, and evaluates the baseline. The reference is **0.585846 validation F1**. Each preparation stage builds on the previous one, reuses those splits, and compares its score with the baseline. The test set is reserved for final evaluation.
 
