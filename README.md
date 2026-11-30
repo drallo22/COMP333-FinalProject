@@ -4,7 +4,7 @@ COMP 333 · Fall 2026 · Concordia University
 
 We are building a pipeline to predict the severity of police-reported NYC collisions from 2025. We compare recommendations from Claude and Codex and document the decisions we make after checking their results.
 
-**Status:** Data integration is complete. The severity label, shared splits, baseline, data preparation, modeling, and testing are pending. Malak is listed as the modeling lead.
+**Status:** Data integration is complete. The severity label, shared splits, baseline, data preparation, modeling, and testing are pending. Kevin Kerr leads feature selection and Malak leads modeling.
 
 ## Run the notebook
 
