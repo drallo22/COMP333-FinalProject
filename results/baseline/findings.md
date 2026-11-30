@@ -1,6 +1,5 @@
 # Baseline — Findings
 
-
 ## LLM Comparison
 
 | Aspect | Codex | Claude |
@@ -15,25 +14,17 @@
 | Missing numeric values | Zero imputation | Native missing-value handling |
 | Preparation comparisons | Independent | Independent and cumulative |
 
-After reviewing both recommendations, we asked Claude to critique Codex's approach. Claude acknowledged that its initial logistic regression experiment was not a fair comparison because it used unscaled numerical features and ordinal encoding.
+We asked Claude to review Codex's proposal because its first comparison used unscaled numbers and ordinal encoding for logistic regression. Codex had recommended scaling and one-hot encoding. Claude agreed that its first run hadn't tested that setup and suggested using Codex's baseline with balanced class weights.
 
-Claude subsequently recommended adopting Codex's logistic regression approach with balanced class weights and leaving HistGradientBoosting for the modeling stage.
+## What we decided
 
-## Human Decisions
+We chose logistic regression because we wanted one simple model to use across cleaning, transformation, and feature selection. We took Claude's suggestion to use balanced class weights and fixed them before running the baseline. We left HistGradientBoosting as an option for the modeling stage.
 
-We selected logistic regression as our fixed baseline because it is simple, interpretable and suitable for measuring the effects of data preparation.
+We kept vehicle types because we assume we'll know which vehicles were involved when we make a prediction. We dropped contributing factors because finding the cause of a crash can take more time. We used casualty counts to build the label and excluded them from the predictors. We also dropped record IDs and traffic estimates with no documented reference year.
 
-We adopted balanced class weights on Claude's recommendation and fixed them before running the baseline. We use positive-class F1 to measure performance.
+We use the same splits across the team. Each preparation stage builds on the previous one, and we compare each validation F1 with the original baseline.
 
-We retained vehicle types because we assume the vehicles involved are known at prediction time. We excluded contributing factors because they may require further investigation.
-
-We also excluded casualty counts, record identifiers and traffic estimates with undocumented reference years.
-
-We decided to perform cumulative preparation comparisons rather than independent experiments. Each preparation stage builds on the previous stage, while its improvement is measured against the original baseline.
-
-Initially, we stored split assignments in a CSV file to ensure consistency across preparation stages. Upon reviewing the implementation, we determined that this file was redundant because the shared splitting function already generated reproducible assignments using sorted collision IDs, stratification and a fixed random seed of 42.
-
-We removed the CSV dependency to simplify the implementation. All split assignments, validation predictions and baseline evaluation scores were verified to remain unchanged.
+We first saved the split assignments in a CSV so everyone would use the same rows. We removed it after checking that the shared function reproduced every assignment and the original order within each split.
 
 ## Final Methodology
 
@@ -45,9 +36,7 @@ We removed the CSV dependency to simplify the implementation. All split assignme
 - Prediction threshold: 0.5.
 - Classifier: L2 logistic regression with liblinear, C=1.0, max_iter=1000 and balanced class weights.
 
-Minimum technical preprocessing consists of dropping entirely empty training columns, filling missing numeric values with zero, standardizing numerical features and applying sparse one-hot encoding to categorical features.
-
-All learned preprocessing is fitted exclusively on the training set.
+To get the data into a form logistic regression can use, we drop columns that are empty in training, fill missing numeric values with zero, scale the numbers, and one-hot encode categories into a sparse matrix. We fit the preprocessing on training rows only.
 
 ## Validation
 
@@ -74,7 +63,7 @@ After predictor exclusions, 417 attributes remained. Removing 113 entirely empty
 
 Model fitting took approximately 22 seconds locally.
 
-Although logistic regression achieved a lower F1 than the always-positive classifier, it demonstrated an ability to distinguish between the two classes. We retained the agreed baseline rather than changing its settings after observing the results.
+Logistic regression had higher precision but missed 2,369 positive validation cases, so its F1 was lower than the always-positive reference. We kept the settings we agreed on before the run so every preparation stage would have the same starting point.
 
 ## Limitations
 
