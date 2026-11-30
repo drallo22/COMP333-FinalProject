@@ -2,21 +2,21 @@
 
 COMP 333 · Fall 2026 · Concordia University
 
-We are building a pipeline to predict the severity of police-reported NYC collisions from 2025. We compare recommendations from Claude and Codex and document the decisions we make after checking their results.
+We use Claude and Codex to compare methods for predicting whether a police-reported NYC collision in 2025 involved an injury or fatality.
 
-**Status:** Data integration is complete. The severity label, shared splits, baseline, data preparation, modeling, and testing are pending. Kevin Kerr leads feature selection and Malak leads modeling.
+**Status:** Integration and the shared baseline are complete. Data preparation, modeling, and testing are pending. Kevin Kerr leads feature selection and Malak leads modeling.
 
-## Run the notebook
+## Run the pipeline
 
-1. Put the four raw datasets under `data/raw/` as described in the [data guide](data/README.md).
-2. Install dependencies with `python -m pip install -r requirements.txt` from the project root.
-3. Run [final_pipeline.ipynb](notebooks/final_pipeline.ipynb). In Colab, make the project folder available to the runtime and use it as the working directory.
+1. Make the raw snapshots available under `data/raw/`. See the [data guide](data/README.md).
+2. From the project root, install dependencies with `python -m pip install -r requirements.txt`.
+3. Run the [final notebook](notebooks/final_pipeline.ipynb). In Colab, make the project folder available to the runtime and set it as the working directory.
 
-The notebook joins borough, roadway, and weather data to **85,559 collisions**, producing one row per `crash_id` and **438 columns**. It keeps the DataFrame as `collisions` and exports a local copy to `data/integrated/collisions_2025.parquet` for team experiments. Git ignores the generated file. Scripts can use `integrate_collisions()` from [src/integration.py](src/integration.py).
+The notebook builds and exports the integrated data, then evaluates the baseline using the fixed splits. The reference is **0.585846 validation F1**. Each preparation stage builds on the previous one and compares its score with that baseline. The test set is reserved for final evaluation.
 
 ## Project records
 
-- [Integration comparison](results/integration/comparison.ipynb) and [findings](results/integration/findings.md)
-- [LLM prompt logs](prompts/README.md) and [results directory](results/README.md)
+- [Integration findings](results/integration/findings.md) and [baseline findings](results/baseline/findings.md)
+- [Shared code](src/README.md), [experiment results](results/README.md), and [LLM logs](prompts/README.md)
 
-Later experiments will use the same splits, baseline classifier, and F1 definition. The shared Colab link and presentation slides are pending.
+The shared Colab link and presentation slides are pending.
