@@ -1,34 +1,21 @@
-# COMP333-FinalProject
-LLM-Assisted Data Science Pipeline for NYC Collision Severity Prediction
+# NYC Collision Severity Prediction
 
-COMP 333 — Fall 2026 — Concordia University
+COMP 333 · Fall 2026 · Concordia University
 
-## Team and responsibilities
-| Stage | Owner |
-|---|---|
-| integration | TBD |
-| cleaning | TBD |
-| transformation | TBD |
-| feature_selection | Kevin Kerr |
-| modeling | Malak |
-| testing | TBD |
+We use Claude and Codex to compare methods for predicting whether a police-reported NYC collision in 2025 involved an injury or fatality.
 
-## LLMs
-- ChatGPT (exact model/version: TBD)
-- Claude (exact model/version: TBD)
+**Status:** Integration and the shared baseline are complete. Data preparation, modeling, and testing are pending. Kevin Kerr leads feature selection and Malak leads modeling.
 
-## Workflow
-1. Consult both LLMs and preserve all prompts and responses in `prompts/<stage>/`.
-2. Experiment, compare, validate and document human corrections and measured effects in `results/<stage>/`.
-3. Add agreed reusable code to `src/` or the final notebook.
-4. Use the same classifier, hyperparameters, split and F1 definition for preparation comparisons; fit learned preprocessing only on training data. Use validation for selection and keep test labels held out.
-5. Report each preparation stage's F1 delta against the original baseline. Compare direct LLM predictions and trained models on identical held-out records.
+## Run the pipeline
 
-## Deliverables
-- Dataset files or accessible links: [data](data/README.md)
-- Final notebook: [notebooks/final_pipeline.ipynb](notebooks/final_pipeline.ipynb)
-- Shared Colab URL: TBD (grant instructor and TAs view access)
-- Results: [results](results/README.md)
-- Presentation: slides.pdf (to be added)
+- **Colab:** Once the project is on `main`, open the [final notebook](notebooks/final_pipeline.ipynb) and run all cells. Setup clones the public repo's default branch and installs the dependencies.
+- **Local:** From your checkout, install dependencies with `python -m pip install -r requirements.txt`, then run the final notebook. See the [data guide](data/README.md) for the raw inputs.
 
-Do not commit credentials, private information or large datasets. Review content before making this repository public for submission.
+The notebook builds and exports the integrated data, generates the fixed splits from the original integrated dataset, and evaluates the baseline. The reference is **0.585846 validation F1**. Each preparation stage builds on the previous one, reuses those splits, and compares its score with the baseline. The test set is reserved for final evaluation.
+
+## Project records
+
+- [Integration findings](results/integration/findings.md) and [baseline findings](results/baseline/findings.md)
+- [Shared code](src/README.md), [experiment results](results/README.md), and [LLM logs](prompts/README.md)
+
+The shared Colab link and presentation slides are pending.

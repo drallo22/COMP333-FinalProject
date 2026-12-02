@@ -4,3 +4,5 @@ numpy
 scikit-learn
 jupyter
 pyarrow
+geopandas>=1.0
+shapely>=2.0
