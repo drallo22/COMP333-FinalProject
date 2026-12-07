@@ -65,12 +65,6 @@ Model fitting took approximately 22 seconds locally.
 
 Logistic regression had higher precision but missed 2,369 positive validation cases, so its F1 was lower than the always-positive reference. We kept the settings we agreed on before the run so every preparation stage would have the same starting point.
 
-## Comparing teammates' runs
-
-A teammate's cleaning notebook recorded an uncleaned baseline F1 of 0.5859734633089629. Its confusion matrix had one more true positive than the reference run. The cause is still unconfirmed. The reference used Python 3.14.7, while that notebook records Python 3.12.1.
-
-We pinned the libraries used for the verified run and removed the exact-F1 assertion. Each run calculates its uncleaned baseline once and uses that score for later preparation deltas. Diagnostic checksums and validation probabilities let us investigate differences between teammates. The scores above record the original experiment.
-
 ## Limitations
 
 - High-cardinality categorical attributes resulted in a large encoded feature space.
