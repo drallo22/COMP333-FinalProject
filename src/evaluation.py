@@ -1,5 +1,8 @@
 """Shared data, split, and validation helpers for the fixed severity baseline."""
 
+from hashlib import sha256
+import platform
+
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
@@ -12,7 +15,6 @@ from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardSc
 
 SEED = 42
 THRESHOLD = 0.5
-BASELINE_F1 = 0.5858458205452247
 
 
 def load_data(path="data/integrated/collisions_2025.parquet"):
@@ -96,8 +98,8 @@ def predict_labels(model, features):
     return pd.Series(labels, index=features.index, name="prediction")
 
 
-def evaluate_validation(y_validation, predictions):
-    """Return class-1 metrics, the confusion matrix, and F1 minus the original baseline."""
+def evaluate_validation(y_validation, predictions, baseline_f1=None):
+    """Return class-1 metrics and a delta when this run's baseline is supplied."""
     if not y_validation.index.is_unique or not y_validation.index.equals(predictions.index):
         raise ValueError("Validation labels and predictions must have the same ordered crash IDs.")
     f1 = f1_score(y_validation, predictions, pos_label=1)
@@ -110,5 +112,58 @@ def evaluate_validation(y_validation, predictions):
             index=["Actual 0", "Actual 1"],
             columns=["Predicted 0", "Predicted 1"],
         ),
-        "delta_f1": f1 - BASELINE_F1,
+        "delta_f1": None if baseline_f1 is None else f1 - baseline_f1,
+    }
+
+
+def baseline_diagnostics(model, X_train, y_train, X_val, y_val):
+    """Capture comparable inputs, encoding, and predictions without refitting."""
+    import importlib
+    from threadpoolctl import threadpool_info
+
+    def frame_hash(frame):
+        return sha256(pd.util.hash_pandas_object(frame, index=True).to_numpy().tobytes()).hexdigest()
+
+    def matrix_details(frame):
+        matrix = model.steps[0][1].transform(frame).tocsr()
+        matrix.sort_indices()
+        digest = sha256()
+        for array in (matrix.data, matrix.indices, matrix.indptr):
+            digest.update(array.tobytes())
+        return {"shape": list(matrix.shape), "sha256": digest.hexdigest()}
+
+    probabilities = model.predict_proba(X_val)[:, list(model.classes_).index(1)]
+    predictions = (probabilities >= THRESHOLD).astype(np.int8)
+    classifier = model.steps[-1][1]
+    versions = {
+        name: importlib.import_module(name).__version__
+        for name in ("pandas", "numpy", "scipy", "sklearn", "pyarrow", "geopandas", "shapely", "pyproj")
+    }
+    return {
+        "runtime": {"python": platform.python_version(), "system": platform.system(),
+                    "machine": platform.machine(), "packages": versions},
+        "numeric_libraries": [
+            {key: pool.get(key) for key in ("internal_api", "version", "num_threads", "architecture")}
+            for pool in threadpool_info()
+        ],
+        "training_ids_sha256": sha256("\n".join(map(str, X_train.index)).encode()).hexdigest(),
+        "validation_ids_sha256": sha256("\n".join(map(str, X_val.index)).encode()).hexdigest(),
+        "training_values_sha256": frame_hash(X_train),
+        "validation_values_sha256": frame_hash(X_val),
+        "training_labels_sha256": frame_hash(y_train),
+        "validation_labels_sha256": frame_hash(y_val),
+        "columns": X_train.columns.tolist(),
+        "dtypes": X_train.dtypes.astype(str).to_dict(),
+        "encoded_train": matrix_details(X_train),
+        "encoded_validation": matrix_details(X_val),
+        "classifier": classifier.get_params(),
+        "iterations": classifier.n_iter_.tolist(),
+        "coefficients_sha256": sha256(classifier.coef_.tobytes() + classifier.intercept_.tobytes()).hexdigest(),
+        "probabilities_sha256": sha256(probabilities.tobytes()).hexdigest(),
+        "predictions_sha256": sha256(predictions.tobytes()).hexdigest(),
+        "validation_f1": f1_score(y_val, predictions, pos_label=1),
+        "validation_predictions": [
+            {"crash_id": str(crash_id), "probability": float(probability), "prediction": int(label)}
+            for crash_id, probability, label in zip(X_val.index, probabilities, predictions)
+        ],
     }

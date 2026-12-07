@@ -224,3 +224,6 @@ __marimo__/
 
 # Generated integration output
 /data/integrated/
+
+# Per-runtime baseline diagnostics shared between teammates
+/results/baseline/runtime/
