@@ -2,6 +2,7 @@
 
 - [integration.py](integration.py) exposes `integrate_collisions()` to build the collision table from the raw snapshots.
 - [evaluation.py](evaluation.py) provides the fixed baseline and validation scoring for preparation experiments.
+- [cleaning.py](cleaning.py) provides `fit_cleaning()`, `apply_cleaning()` and `verify_cleaning()` from the selected cleaning stage. Fit the rules on training predictors, then apply them to each split.
 
 For a separate experiment notebook, run from the project root. Call `load_data()` on the original integrated Parquet, then call `get_split_ids(y)` on the full target before cleaning, transforming, or selecting features. This regenerates the stratified 70/15/15 split with seed 42 after sorting by `crash_id`. Select train and validation rows by ID and keep the `crash_id` index through preparation.
 
