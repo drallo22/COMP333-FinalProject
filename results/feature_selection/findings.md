@@ -39,4 +39,4 @@ Running all existing cells in the final notebook reproduced the selected F1 of 0
 
 ## Selected implementation and limitations
 
-Use Claude's filter-only approach. It discarded 113 all-missing columns, two constant columns, and 68 redundant columns. After one-hot encoding, it used 226 fewer features than transformation alone with essentially the same F1. The comparison used one validation split and did not establish whether dropping entire feature groups would help. [Pipeline selector](../../src/feature_selection.py)
+We reduced the number of inputs while keeping prediction quality about the same. We chose Claude's filter-only approach, which discarded 113 all-missing columns, two constant columns, and 68 redundant columns. After one-hot encoding, the model used 226 fewer features than it did after transformation alone. The comparison used one validation split and did not establish whether dropping entire feature groups would help. [Pipeline selector](../../src/feature_selection.py)
