@@ -4,7 +4,7 @@ COMP 333 · Fall 2026 · Concordia University
 
 We use Claude and Codex to compare methods for predicting whether a police-reported NYC collision in 2025 involved an injury or fatality.
 
-**Status:** Integration and the shared baseline are complete. Data preparation, modeling, and testing are pending. Kevin Kerr leads feature selection and Malak leads modeling.
+**Status:** Integration, the shared baseline, and data preparation through feature selection are complete. Modeling and final testing are pending. Kevin Kerr leads feature selection and Malak leads modeling.
 
 ## Run the pipeline
 
@@ -17,7 +17,7 @@ Use the pinned requirements in a fresh Python 3.12+ runtime. See the [shared cod
 
 ## Project records
 
-- [Integration findings](results/integration/findings.md) and [baseline findings](results/baseline/findings.md)
+- [Integration findings](results/integration/findings.md), [baseline findings](results/baseline/findings.md), and [feature selection findings](results/feature_selection/findings.md)
 - [Shared code](src/README.md), [experiment results](results/README.md), and [LLM logs](prompts/README.md)
 
 The shared Colab link and presentation slides are pending.
