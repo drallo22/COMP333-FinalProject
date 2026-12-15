@@ -2,22 +2,22 @@
 
 COMP 333 · Fall 2026 · Concordia University
 
-We use Claude and Codex to compare methods for predicting whether a police-reported NYC collision in 2025 involved an injury or fatality.
+We predict whether a police-reported NYC collision in 2025 involved an injury or fatality. We used Claude and Codex to propose approaches, compare them, and review the results.
 
-**Status:** Integration, the shared baseline, and data preparation through feature selection are complete. Modeling and final testing are pending. Kevin Kerr leads feature selection and Malak leads modeling.
+**Team** — Kevin Kerr, Karina Evangelista, David Rallo, Yifu Li, Durid Danhash, and Malak Sefrioui.
+
+## How the pipeline works
+
+We join crash records with borough, roadway, and weather data. We create fixed training, validation, and test splits, then compare cleaning, transformation, and feature selection against an unprepared logistic regression baseline. For final evaluation, we compare the baseline, trained model, and direct LLM predictions on the same held-out crashes using class-1 F1.
 
 ## Run the pipeline
 
-- **Colab:** Once the project is on `main`, open the [final notebook](notebooks/final_pipeline.ipynb) and run all cells. Setup clones the public repo's default branch and installs the dependencies.
-- **Local:** From your checkout, install dependencies with `python -m pip install -r requirements.txt`, then run the final notebook. See the [data guide](data/README.md) for the raw inputs.
+- **Colab** — Open the notebook from `main` and run all cells. The setup cell clones the repository and installs the dependencies. [Open in Colab](https://colab.research.google.com/github/drallo22/COMP333-FinalProject/blob/main/notebooks/final_pipeline.ipynb)
+- **Local** — From the repository root, use Python 3.12 or newer and run `python -m pip install -r requirements.txt`. Then open and run the [pipeline notebook](notebooks/final_pipeline.ipynb).
 
-The notebook builds and exports the integrated data, generates the fixed splits from the original integrated dataset, and calculates the baseline once per run. Each preparation stage builds on the previous one, reuses those splits, and compares with that run's uncleaned baseline. The test set is reserved for final evaluation.
+## Where to find things
 
-Use the pinned requirements in a fresh Python 3.12+ runtime. See the [shared code guide](src/README.md) for comparing runs.
-
-## Project records
-
-- [Integration findings](results/integration/findings.md), [baseline findings](results/baseline/findings.md), and [feature selection findings](results/feature_selection/findings.md)
-- [Shared code](src/README.md), [experiment results](results/README.md), and [LLM logs](prompts/README.md)
-
-The shared Colab link and presentation slides are pending.
+- [Data](data/README.md) — Sources and generated datasets
+- [Source code](src/README.md) — Shared pipeline and evaluation functions
+- [Prompt logs](prompts/README.md) — Claude and Codex prompts and responses
+- [Results](results/README.md) — Experiment notebooks, findings, and the improvement table
