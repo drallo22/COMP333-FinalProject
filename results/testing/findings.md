@@ -23,7 +23,26 @@ We scored the five primary column names in each reply by exact match against the
 | Codex (GPT-6.2 SOL) | 5/5 | One NYPD-reported crash | Confident in all five names |
 | Claude Sonnet 5.5 | 5/5 | One police-reported NYC collision | Less certain about `CONTRIBUTING FACTOR VEHICLE 1`, which matched exactly |
 
-Both models recognized the public dataset and correctly described one row as a crash event. This was a five-column check of the public dataset. Knowing the schema does not mean a model has memorized individual 2025 crashes; the direct-prediction comparison below is the stronger test, since a model that remembered outcomes would score far above our trained pipeline.
+Both models recognized the public dataset and correctly described one row as a crash event. This was a five-column check of the public dataset.
+
+**Longer description and record recall (Claude Sonnet 5.5, December 7; [transcript](../../prompts/testing/claude.md#testing-stage-sessions-yifu)).** We then asked for a full description of the dataset and checked each claim against our 2025 data:
+
+| Claim | Our 2025 data | Verdict |
+| --- | --- | --- |
+| Vehicle type columns are named inconsistently (`vehicle_type_code1`, `vehicle_type_code2`, then `vehicle_type_code_3`–`_5`) | Exactly these names | Correct |
+| About 80,000–90,000 rows in 2025 (stated with low confidence) | 85,559 crashes | Correct |
+| `BOROUGH` and `ZIP CODE` blank in about 30% of rows | Borough blank in 8.3%, ZIP in 19.8% | Wrong for 2025 |
+| "Unspecified" is very common as contributing factor | 7.0%; the most common value is "Does Not Apply" (44.3%) | Outdated |
+
+Next, we gave five real 2025 crashes (date, time, streets) and asked for the hidden borough, ZIP, first vehicle type, persons injured and first contributing factor:
+
+| Field | Correct | Comment |
+| --- | ---: | --- |
+| Borough | 5/5 | Inferred from the street names, as the model said |
+| ZIP code | 3/5 | One row's ZIP is blank in the data; one guess was a neighbouring ZIP |
+| Vehicle type, persons injured, contributing factor | 0/15 answered | Model answered "unknown" for all, stating it did not know these records |
+
+The model knows the schema and NYC geography, but recalls no individual 2025 crash, and some of its general claims about data quality are out of date for 2025. Its answers about the data therefore needed checking against the files, which is what each stage did. The direct-prediction comparison below is the stronger memorization test: a model that remembered outcomes would score far above our trained pipeline.
 
 ## Direct LLM prediction
 
@@ -36,6 +55,7 @@ Claude: **TODO** — same files and prompt, saved as `results/testing/direct_llm
 | Predictor (test set, 12,834 crashes) | F1 | Precision | Recall | 95% CI of F1 |
 | --- | ---: | ---: | ---: | --- |
 | Baseline (LR, 0.5) | (final run) | | | |
+| Baseline (LR, threshold tuned on validation) | (final run) | | | |
 | Final model (CatBoost) | (final run) | | | |
 | Codex direct | (final run) | | | |
 | Claude direct | (final run) | | | |
@@ -47,7 +67,7 @@ Claude: **TODO** — same files and prompt, saved as `results/testing/direct_llm
 
 **Leakage.** No casualty-count (`number_of_*`) or contributing-factor column is in the baseline or final model inputs. No single numeric feature separates the classes on training rows (strongest single-feature AUC 0.42).
 
-**Shuffled-label control.** Retraining the baseline on shuffled training labels gives validation F1 0.532, against 0.538 expected from random guessing at the same rate of predicted 1s, and 0.586 for the real baseline. The features carry real signal and nothing leaks the label.
+**Shuffled-label control.** Retraining the baseline on shuffled training labels gives validation F1 0.436, against 0.438 expected from random guessing at the same rate of predicted 1s, and 0.586 for the real baseline. The features carry real signal and nothing leaks the label.
 
 **Are stage gains real?** One crash changes validation F1 by about 0.0001, so we used a paired bootstrap (1,000 resamples of the 12,834 validation crashes, both versions scored on the same rows):
 
@@ -63,9 +83,24 @@ Claude: **TODO** — same files and prompt, saved as `results/testing/direct_llm
 
 The gains come from transformation and modeling. Cleaning and feature selection leave F1 unchanged within noise; feature selection's value is removing 183 columns at the same F1. Before modeling, the pipeline could not be told apart from predicting 1 for every crash; the CatBoost model with a tuned threshold clearly beats it.
 
-**Reproducibility.** Teammates first got different baselines (0.585846 vs 0.585973): one validation crash sits at the 0.5 threshold and flipped between numpy < 2.3 and ≥ 2.3. After pinning the requirements, every machine gives 0.585973, and each delta is computed against the same run's baseline. CatBoost's early stopping is less stable across machines: the modeling author's run chose 577 trees and threshold 0.345 (validation F1 0.6670), our rerun chose 448 trees and 0.335 (0.6662). The differences are well inside the CIs above, and the reported test numbers all come from one Colab run.
+**Reproducibility.** Teammates first got different baselines (0.585846 vs 0.585973): one validation crash sits at the 0.5 threshold and flipped between numpy < 2.3 and ≥ 2.3. After pinning the requirements, every machine gives 0.585973, and each delta is computed against the same run's baseline. CatBoost's early stopping is less stable across machines: the modeling author's runs chose about 525–577 trees and threshold 0.345 (validation F1 0.667), our rerun chose 448 trees and 0.335 (0.666). The differences are well inside the CIs above, and the reported test numbers all come from one Colab run.
 
 ## Human corrections and rationale
+
+**Evaluation plan from the LLMs.** We asked both LLMs for a test-evaluation plan (T1) and then had each critique the other's (T2). What we kept, changed or rejected from Claude's plan:
+
+| Suggestion | Decision | Why |
+| --- | --- | --- |
+| Paired bootstrap of the final-minus-baseline difference | Kept | Already our method; scores both models on the same resampled crashes |
+| Compare with "always predict 1" on test, with a paired interval, as the main claim | Kept | Our baseline (0.586) was below this trivial rule (0.609) on validation, so beating the baseline alone would prove little |
+| Add the baseline with its threshold tuned on validation as a comparator | **Added** | Separates "a better model" from "a better threshold". On validation the tuned logistic regression reaches 0.635 at threshold 0.19, still below CatBoost's 0.666 |
+| Finish the leakage audit before opening the test set | Kept | Leakage checks and the shuffled-label control ran on validation first |
+| Make PR-AUC the primary metric | Rejected | F1 was fixed as the project metric from the start and used to choose the threshold; switching at the last step would be selecting the metric after the fact. Claude itself withdrew this in T2 |
+| Clustered (by-day) bootstrap, calibration curve, permutation importance, train-early/validate-late check | Not done | Useful but outside the brief; listed as limitations |
+
+**TODO:** the same table for Codex's plan, and which points each critique caught in the other (see [chatgpt.md](../../prompts/testing/chatgpt.md)).
+
+Other decisions:
 
 - Exact-match baseline asserts were replaced by same-run deltas, because the reference value depends on the numerical library version.
 - Test labels are read once, behind `RUN_FINAL_TEST`, after the model, its threshold and the LLM predictions are frozen. The modeling threshold comes from training out-of-fold predictions, not from validation or test.
@@ -87,4 +122,4 @@ Test: see the table under Direct LLM prediction **(final run)**.
 
 ## Selected implementation and limitations
 
-The testing code is in the Testing and Results-and-verification sections of the [final notebook](../../notebooks/final_pipeline.ipynb). Limitations: one train/validation/test split; CatBoost's tree count and threshold vary slightly between machines; Codex was allowed to use Python to summarize the data, so its predictions combine LLM judgment with simple data analysis rather than pure in-context reasoning.
+The testing code is in the Testing and Results-and-verification sections of the [final notebook](../../notebooks/final_pipeline.ipynb). Limitations: one train/validation/test split; the bootstrap resamples crashes, not days, although crashes on the same day share weather; probabilities are not calibrated; CatBoost's tree count and threshold vary slightly between machines; Codex was allowed to use Python to summarize the data, so its predictions combine LLM judgment with simple data analysis rather than pure in-context reasoning.

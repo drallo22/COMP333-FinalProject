@@ -1,13 +1,40 @@
 # testing — claude
 
-Model/version:Sonnet 5.5 
-Date: Dec-7
+## Dataset awareness
 
-## Prompt 1
+- Model: Anthropic Claude Sonnet 5.5 (Medium)
+
+### Prompt
+
+Without browsing the web, using tools, or reading any files, what do you know about NYC Open Data’s “Motor Vehicle Collisions – Crashes” dataset? In two sentences or fewer, describe what one row represents and what information the dataset records. Then list five column names you expect to find in the original public dataset. For each name, say whether you’re confident it is the exact name or whether you’re guessing. If you don’t know the dataset, say so.
+
+### Response
+
+I know this dataset. Each row represents one police-reported motor vehicle collision in New York City (typically those involving injury, a fatality, or at least $1,000 in damage), and the dataset records when and where it happened, the number of people injured or killed by category, the contributing factors, and the vehicle types involved.
+
+Five columns I expect in the original public dataset:
+
+1. **CRASH DATE**: confident this is the exact name (uppercase, with a space).
+2. **CRASH TIME**: confident this is the exact name.
+3. **BOROUGH**: confident this is the exact name.
+4. **NUMBER OF PERSONS INJURED**: confident this is the exact name.
+5. **CONTRIBUTING FACTOR VEHICLE 1**: fairly confident, but I'm less sure of the exact wording. I believe there are numbered variants (1 through 5), though I could be off on the exact count.
+
+Other columns I recall but didn't list: ZIP CODE, LATITUDE, LONGITUDE, ON STREET NAME, COLLISION_ID, and VEHICLE TYPE CODE 1. I'm less sure about the exact capitalization and formatting of that last group, and the dataset's naming has been inconsistent in places (for example, COLLISION_ID uses an underscore).
+
+## Testing-stage sessions (Yifu)
+
+- Model: Anthropic Claude Sonnet 5.5
+- Interface: claude.ai, new chat per group, web search off
+- Date: 2026-12-07
+
+### D1. Dataset description
+
+#### Prompt
 
 Without searching the web, describe the NYC Open Data dataset "Motor Vehicle Collisions - Crashes": who publishes it, what one row represents, the main columns and their exact names, roughly how many rows per year, how injury and fatality counts are recorded, and any known data-quality issues. Say how confident you are in each point.
 
-## Response 1
+#### Response
 
 From memory, with no search. My knowledge runs to about mid-2026, so check anything recent against the portal.
 
@@ -60,9 +87,12 @@ Official fatality totals (medium): sums here may not match Vision Zero or DOT fi
 
 For analysis, I would verify the row counts and missing-value rates directly, since those are the figures I'm recalling least precisely.
 
-Repeat for every follow-up and critique.
+### D2. Hidden fields of five 2025 crashes
 
-## Prompt 2
+Asked in the same chat as D1. The true values are in the scoring table of [findings.md](../../results/testing/findings.md#dataset-awareness-check).
+
+#### Prompt
+
 These five rows come from the NYC Open Data dataset "Motor Vehicle Collisions - Crashes" (2025). Without searching the web, fill in the hidden fields for each row: borough, zip_code, vehicle_type_code1, number_of_persons_injured, contributing_factor_vehicle_1. If you do not know a value, say "unknown" rather than guessing, and say how confident you are.
 
 row,crash_date,crash_time,on_street_name,cross_street_name
@@ -72,7 +102,8 @@ C,2025-07-07,19:30,BEDFORD AVE,N 6 ST
 D,2025-04-17,12:30,ASTORIA BLVD,CRESCENT ST
 E,2025-04-13,07:00,E 44 ST,3 AVE
 
-## Response 2
+#### Response
+
 I don't know these specific records. Borough and ZIP below are inferred from the street intersections using my knowledge of NYC geography, not recalled from the dataset.
 
 Row	borough	zip_code	vehicle_type_code1	number_of_persons_injured	contributing_factor_vehicle_1
@@ -84,13 +115,20 @@ E	MANHATTAN (very high)	10017 (high)	unknown	unknown	unknown
 
 The confidence ratings refer to the location itself. The actual rows could have blank borough and zip_code fields even though the streets are filled in, and intersections on ZIP boundaries can be coded either way.
 
-## Prompt 3
+### T1. Evaluation plan for the held-out test set
+
+New chat.
+
+#### Prompt
+
 We are finishing a binary classification project on NYC motor vehicle collisions from 2025 (85,559 crashes, 417 features after integration with roadway and weather data). Target: 1 if at least one person was injured or killed (43.7% of crashes), else 0. The casualty-count columns used to build the target are removed from the features.
 
 We split the data once, stratified, into 70% train / 15% validation / 15% test (seed 42). All data preparation and model selection used train and validation only. The baseline is a class-balanced logistic regression at a 0.5 threshold; its validation F1 (positive class) is 0.586. Predicting 1 for every crash gives F1 0.609 on validation.
 
 Propose a plan to evaluate the frozen final model on the held-out test set and to compare it with the baseline. Cover: which metrics to report, how to show whether the difference from the baseline is real or noise, what checks would reveal data leakage, and what mistakes to avoid at this stage.
-## Response 1
+
+#### Response
+
 Your baseline (F1 0.586) scores below predicting 1 for every crash (0.609). Beating the baseline alone therefore shows little, so the final model should be compared with both.
 
 1. Before opening the test set
@@ -153,9 +191,19 @@ Generalizing to all driving. The data can describe injury given a recorded crash
 Hiding a disappointing result. If test performance is lower than validation, report it as it is.
 
 Subgroup results (borough, time of day, road user type if known at prediction time) are useful if labelled exploratory, with sample sizes shown.
-## Prompt 1
+
+### T2. Critique of the Codex plan
+
+Same chat as T1. The full Codex T1 answer was pasted in place of the placeholder; it is recorded in [chatgpt.md](chatgpt.md#t1-evaluation-plan-for-the-held-out-test-set).
+
+#### Prompt
+
 Here is another assistant's evaluation plan for the same project. Identify anything that is wrong, risky for test-set integrity, or missing, and say which plan you would follow and why.
-## Response 1
+
+[Codex T1 answer pasted here]
+
+#### Response
+
 I'd follow my plan, with a few additions from theirs. Theirs is mostly sound, but it leaves a gap in what counts as success. I'm comparing it with my own work, so weigh my preference with that in mind.
 
 Problems in the other plan
