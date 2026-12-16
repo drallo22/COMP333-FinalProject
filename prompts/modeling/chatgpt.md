@@ -5,7 +5,7 @@ Date: TBD
 
 ## Prompt 1
 
-[Paste actual prompt]
+here is a dataset that was cleaned, transformed and had its feature selected based on the best f1 score improvement. The dataset represents the informations about collision accidents in new york and most importantly if there was any injured or death caused by the accident. The goal of our project is to classify depending on the information about the collision if there was an injury/death caused by the accident or not. i need to find the best model for this task and train it until the model has the best f1 score without overfitting the training data. first, explain which model would be the best fit for this dataset and why. would you also be able to visually represent the data for me to see if it would need a linear classifier or not? before generating a response based off of assumptions because of missing information, just ask me what information you need. If i dont have it, i will tell you and you will then be able to continue based off the assumptions you want to make.
 
 ## Response 1
 
