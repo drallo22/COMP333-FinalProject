@@ -227,3 +227,4 @@ __marimo__/
 
 # Per-runtime baseline diagnostics shared between teammates
 /results/baseline/runtime/
+.DS_Store
