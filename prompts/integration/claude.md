@@ -1,7 +1,5 @@
 # integration — claude
 
-Model/version: Claude Opus 5.5
-
 ## Prompt 1
 
 We are working on a university data analytics project to predict collision severity in NYC for 2025. The project requirements pdf is in the folder, review that tto get an understanding of what we are doing.

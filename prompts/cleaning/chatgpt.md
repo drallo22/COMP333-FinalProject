@@ -1,8 +1,6 @@
 # Cleaning - ChatGPT
 
-Source/application (actual): OpenAI Codex  
-Model/version (actual): GPT‑6  
-Date: 2026-12-04
+
 
 ## Prompt 1
 

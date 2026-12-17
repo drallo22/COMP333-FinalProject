@@ -2,7 +2,7 @@
 
 ## Task and inputs
 
-We compared two cleaning proposals using the training-data audit. The code and full checks are in our [experiment notebook](comparison.ipynb). We used **OpenAI Codex (GPT-6), Response 2**, from the [Codex conversation](../../prompts/cleaning/chatgpt.md), and **Claude Sonnet 5.5, Response 2**, with the fixes from Responses 3 and 4 in the [Claude conversation](../../prompts/cleaning/claude.md).
+We compared two cleaning proposals using the training-data audit. The code and full checks are in our [experiment notebook](comparison.ipynb). We used **OpenAI Codex (GPT-6.2 SOL), Response 2**, from the [Codex conversation](../../prompts/cleaning/chatgpt.md), and **Claude Opus 5.5, Response 2**, with the fixes from Responses 3 and 4 in the [Claude conversation](../../prompts/cleaning/claude.md).
 
 We fitted each proposal on the original training predictors and applied it independently to validation. We kept missing roadway and weather values as missing, including precipitation. We did not add optional missingness flags or fill boroughs from ZIP codes.
 
@@ -45,8 +45,8 @@ We measured positive-class F1 on the original validation split. Each approach wa
 | Approach | Validation F1 |
 | --- | ---: |
 | Uncleaned baseline | 0.585973463308963 |
-| OpenAI Codex (GPT-6) cleaning | 0.585740072202166 |
-| Claude Sonnet 5.5 cleaning | 0.586664260579266 |
+| OpenAI Codex (GPT-6.2 SOL) cleaning | 0.585740072202166 |
+| Claude Opus 5.5 cleaning | 0.586664260579266 |
 
 The two reported deltas use different baselines: **+0.000691** is the measured improvement over the uncleaned baseline from the same run, while **+0.000818** is the difference from the team's saved reference of **0.5858458205452247**. The cause of the difference between the local and saved baselines remains unconfirmed.
 

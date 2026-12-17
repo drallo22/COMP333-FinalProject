@@ -1,9 +1,5 @@
 # Transformation - ChatGPT
 
-Source/application (actual): ChatGPT (free plan)  
-Model/version (actual): GPT-6  
-Date: 2026-12-09
-
 ## Prompt 1
 
 I'm working on a university data science project (COMP 333) predicting whether a police-reported NYC motor vehicle collision in 2025 involved at least one injury or fatality (binary classification, class 1 = injury/fatality). My stage of the pipeline is DATA TRANSFORMATION. I need a transformation plan and Python code that I can test.

@@ -1,7 +1,5 @@
 # integration — chatgpt
 
-Model/version: GPT-6.2 SOL
-
 ## Prompt 1
 
 We are working on a university data analytics project to predict collision severity in NYC for 2025. The project requirements pdf is in the folder, review that tto get an understanding of what we are doing.

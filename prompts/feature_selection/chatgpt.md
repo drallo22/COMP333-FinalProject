@@ -1,10 +1,5 @@
 # Feature selection - Codex
 
-- Application: Codex
-- Model: GPT-6 (exact variant unavailable in the session)
-- Date: 2026-12-10
-
-The user supplied the shared prompt in a pasted transcript and asked Codex to complete the second proposal in the current workspace.
 
 ## Prompt 1
 
