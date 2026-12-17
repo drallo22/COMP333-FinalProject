@@ -12,7 +12,7 @@ We join crash records with borough, roadway, and weather data. We create fixed t
 
 ## Run the pipeline
 
-- **Colab** — Open the notebook from `main` and run all cells. The setup cell clones the repository and installs the dependencies. [Open in Colab](https://colab.research.google.com/github/drallo22/COMP333-FinalProject/blob/main/notebooks/final_pipeline.ipynb)
+- **Colab** — Open the [final notebook](https://colab.research.google.com/drive/1Rn0Srq1EIgD1KbnGD8F3zNagXCnMy5d0?usp=sharing) to view the saved results or run all cells. The setup cell clones `main` and installs the dependencies.
 - **Local** — From the repository root, use Python 3.12 or newer and run `python -m pip install -r requirements.txt`. Then open and run the [pipeline notebook](notebooks/final_pipeline.ipynb).
 
 ## Where to find things
