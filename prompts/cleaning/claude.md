@@ -1,9 +1,5 @@
 # Cleaning - Claude
 
-Source/application (actual): Claude  
-Model/version (actual): Claude Sonnet 5.5  
-Date: 2026-12-04  
-
 ## Prompt 1
 
 I’m doing the data cleaning stage of our COMP 333 NYC Collision Severity Prediction project. Below is a data-quality audit of the training split from our integrated dataset.

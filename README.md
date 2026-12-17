@@ -2,7 +2,7 @@
 
 COMP 333 · Fall 2026 · Concordia University
 
-We predict whether a police-reported NYC collision in 2025 involved an injury or fatality. We used Claude and Codex to propose approaches, compare them, and review the results.
+We predict whether a police-reported NYC collision in 2025 involved an injury or fatality. We used Claude Opus 5.5 and Codex (GPT-6.2 SOL) to propose approaches, compare them, and review the results.
 
 **Team** — Kevin Kerr, Karina Evangelista, David Rallo, Yifu Li, Durid Danhash, and Malak Sefrioui.
 

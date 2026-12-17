@@ -1,7 +1,5 @@
 # modeling — claude
 
-Model/version: TBD
-Date: TBD
 
 ## Prompt 1
 

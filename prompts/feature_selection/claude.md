@@ -1,8 +1,5 @@
 # Feature selection - Claude
 
-- Application: Claude Code
-- Model/version: Claude Opus 5.5
-- Date: Not shown in the pasted transcript
 
 The prompts and Claude's chat replies below are transcribed from the session. The proposal code is [in the repository](../../results/feature_selection/proposals/claude_feature_selection.py).
 

@@ -2,8 +2,6 @@
 
 ## Dataset awareness
 
-- Model: Anthropic Claude Sonnet 5.5 (Medium)
-
 ### Prompt
 
 Without browsing the web, using tools, or reading any files, what do you know about NYC Open Data’s “Motor Vehicle Collisions – Crashes” dataset? In two sentences or fewer, describe what one row represents and what information the dataset records. Then list five column names you expect to find in the original public dataset. For each name, say whether you’re confident it is the exact name or whether you’re guessing. If you don’t know the dataset, say so.
@@ -24,7 +22,6 @@ Other columns I recall but didn't list: ZIP CODE, LATITUDE, LONGITUDE, ON STREET
 
 ## Testing-stage sessions (Yifu)
 
-- Model: Anthropic Claude Sonnet 5.5
 - Interface: claude.ai, new chat per group, web search off
 - Date: 2026-12-07
 

@@ -4,7 +4,7 @@ Moved unchanged from the cleaning section of notebooks/final_pipeline.ipynb so t
 later stages and experiment notebooks can import them.
 """
 
-# Adapted from Claude Sonnet 5.5's proposal with the prompt-log fixes.
+# Adapted from Claude Opus 5.5's proposal with the prompt-log fixes.
 import re, unicodedata
 import numpy as np
 import pandas as pd

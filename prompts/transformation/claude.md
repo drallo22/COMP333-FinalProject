@@ -1,8 +1,5 @@
 # Transformation - Claude
 
-Source/application (actual): Claude  
-Model/version (actual): Claude Opus 5.5  
-Date: 2026-12-09
 
 ## Prompt 1
 
