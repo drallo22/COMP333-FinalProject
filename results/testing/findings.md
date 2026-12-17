@@ -1,6 +1,6 @@
 # testing findings
 
-> Numbers marked **(final run)** are filled from the single run with `RUN_FINAL_TEST = True` in Colab. All other numbers come from validation data; no test labels were read to produce them.
+> Test numbers come from the single Colab run with `RUN_FINAL_TEST = True` on 2026-12-16 (Python 3.13), after the testing code had been reviewed and merged. All other numbers come from validation data.
 
 ## Task and inputs
 
@@ -48,20 +48,35 @@ The model knows the schema and NYC geography, but recalls no individual 2025 cra
 
 Codex (GPT-6.2 SOL) received `train_selected.csv` (prepared training rows with `severity`) and `test_selected.csv` (12,834 unlabeled test rows), could use Python to read and summarize them, and had to make the classification decisions itself. It grouped the test crashes into 392 profiles by vehicle type and count, street information, road class and time, judged each profile, and predicted 1 for 3,845 crashes (30.0%). Prompt and reply: [chatgpt.md](../../prompts/testing/chatgpt.md#direct-prediction).
 
-Claude: **TODO** — same files and prompt, saved as `results/testing/direct_llm_predictions_claude.csv`.
+Claude's direct predictions were not available at the final run, so the test comparison below covers Codex only. The notebook scores `results/testing/direct_llm_predictions_claude.csv` automatically if it is added.
 
 **Alignment check (no labels).** The prediction file has only `row_id`, so we checked that `row_id` follows the test-split order. Grouping test crashes by the features Codex says it used, its predictions agree within groups 91.7% of the time; after shuffling the rows, agreement drops to 73.6%, close to the overall class mix. The order is therefore the test-split order, and the notebook scores the file on the matching crashes.
 
 | Predictor (test set, 12,834 crashes) | F1 | Precision | Recall | 95% CI of F1 |
 | --- | ---: | ---: | ---: | --- |
-| Baseline (LR, 0.5) | (final run) | | | |
-| Baseline (LR, threshold tuned on validation) | (final run) | | | |
-| Final model (CatBoost) | (final run) | | | |
-| Codex direct | (final run) | | | |
-| Claude direct | (final run) | | | |
-| Always predict 1 | (final run) | | | |
+| Final model (CatBoost, threshold 0.335) | **0.669** | 0.561 | 0.829 | [0.660, 0.679] |
+| Baseline (LR, threshold tuned on validation: 0.19) | 0.635 | 0.499 | 0.873 | [0.626, 0.644] |
+| Always predict 1 | 0.609 | 0.437 | 1.000 | [0.600, 0.617] |
+| Baseline (LR, 0.5) | 0.599 | 0.606 | 0.592 | [0.589, 0.610] |
+| Codex direct | 0.573 | 0.705 | 0.483 | [0.562, 0.586] |
 
-**TODO (final run):** final model minus each other predictor, with paired 95% CIs, and two or three example crashes where Codex and the model disagree.
+Final model minus each other predictor, paired bootstrap on the same test crashes:
+
+| Comparison | ΔF1 | 95% CI |
+| --- | ---: | --- |
+| Final vs baseline (LR, 0.5) | +0.070 | [+0.061, +0.080] |
+| Final vs baseline with tuned threshold | +0.034 | [+0.028, +0.041] |
+| Final vs always predict 1 | +0.061 | [+0.054, +0.068] |
+| Final vs Codex direct | +0.096 | [+0.085, +0.108] |
+
+**What the test shows.**
+
+- The CatBoost model's test F1 (0.669) matches its validation F1 (0.666), so nothing was overfitted to validation.
+- It beats the trivial "always predict 1" rule, which was the main claim fixed before testing. It also beats the baseline with a tuned threshold, so the gain comes from the model, not only from lowering the threshold.
+
+**Why the pipeline beats Codex.** Codex labelled only 30.0% of crashes as severe, against 43.7% in the data. Its rules, based on vehicle type, street information, road class and time, are precise: 70% of its "severe" calls are correct, more than any model. But it misses more than half of the injury crashes (recall 0.48). F1 on the injury class rewards recall, so Codex scores below both baselines and below "always predict 1".
+
+The trained pipeline learns from 59,891 labelled crashes and 171 model inputs, and sets its threshold for F1. Codex judged 392 crash profiles by hand and never tuned a threshold. A model that remembered 2025 outcomes would have scored far above our pipeline; Codex scored well below it, so the dataset-awareness concern does not show up in its predictions.
 
 ## Verification and validation
 
@@ -83,7 +98,7 @@ Claude: **TODO** — same files and prompt, saved as `results/testing/direct_llm
 
 The gains come from transformation and modeling. Cleaning and feature selection leave F1 unchanged within noise; feature selection's value is removing 183 columns at the same F1. Before modeling, the pipeline could not be told apart from predicting 1 for every crash; the CatBoost model with a tuned threshold clearly beats it.
 
-**Reproducibility.** Teammates first got different baselines (0.585846 vs 0.585973): one validation crash sits at the 0.5 threshold and flipped between numpy < 2.3 and ≥ 2.3. After pinning the requirements, every machine gives 0.585973, and each delta is computed against the same run's baseline. CatBoost's early stopping is less stable across machines: the modeling author's runs chose about 525–577 trees and threshold 0.345 (validation F1 0.667), our rerun chose 448 trees and 0.335 (0.666). The differences are well inside the CIs above, and the reported test numbers all come from one Colab run.
+**Reproducibility.** Teammates first got different baselines (0.585846 vs 0.585973): one validation crash sits at the 0.5 threshold and flipped between numpy < 2.3 and ≥ 2.3. After pinning the requirements, every machine gives 0.585973, and each delta is computed against the same run's baseline. CatBoost's early stopping is less stable across machines: the modeling author's local runs chose about 525–577 trees and threshold 0.345 (validation F1 0.667), while both our Linux rerun and the final Colab run chose 448 trees and 0.335 (0.666). The differences are well inside the CIs above, and all reported test numbers come from the one Colab run.
 
 ## Human corrections and rationale
 
@@ -138,7 +153,7 @@ Validation (class-1 F1, this run's baseline 0.585973):
 | Feature selection | 0.616687 | +0.030714 |
 | Modeling (CatBoost) | 0.666189 | +0.080216 |
 
-Test: see the table under Direct LLM prediction **(final run)**.
+Test (class-1 F1, 12,834 crashes): baseline 0.599, final CatBoost model 0.669 (+0.070, 95% CI [+0.061, +0.080]). See the full table under Direct LLM prediction.
 
 ## Selected implementation and limitations
 
