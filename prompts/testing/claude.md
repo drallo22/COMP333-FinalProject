@@ -194,7 +194,7 @@ Subgroup results (borough, time of day, road user type if known at prediction ti
 
 ### T2. Critique of the Codex plan
 
-Same chat as T1. The full Codex T1 answer was pasted in place of the placeholder; it is recorded in [chatgpt.md](chatgpt.md#t1-evaluation-plan-for-the-held-out-test-set).
+Same chat as T1. A Codex answer to the same T1 prompt was pasted in place of the placeholder. That earlier Codex session (2026-12-07) was not saved; the Codex T1 recorded in [chatgpt.md](chatgpt.md#t1-evaluation-plan-for-the-held-out-test-set) is a rerun of the same prompt on 2026-12-16, so a few points Claude criticizes here do not appear in it.
 
 #### Prompt
 

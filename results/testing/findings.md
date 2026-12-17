@@ -98,7 +98,27 @@ The gains come from transformation and modeling. Cleaning and feature selection 
 | Make PR-AUC the primary metric | Rejected | F1 was fixed as the project metric from the start and used to choose the threshold; switching at the last step would be selecting the metric after the fact. Claude itself withdrew this in T2 |
 | Clustered (by-day) bootstrap, calibration curve, permutation importance, train-early/validate-late check | Not done | Useful but outside the brief; listed as limitations |
 
-**TODO:** the same table for Codex's plan, and which points each critique caught in the other (see [chatgpt.md](../../prompts/testing/chatgpt.md)).
+What we kept, changed or rejected from Codex's plan ([chatgpt.md](../../prompts/testing/chatgpt.md#testing-stage-sessions-yifu)):
+
+| Suggestion | Decision | Why |
+| --- | --- | --- |
+| Freeze model, preprocessing, threshold and comparators before opening the test set | Kept | The threshold comes from training out-of-fold predictions; test labels are read once, behind `RUN_FINAL_TEST` |
+| Score "always predict 1" on the same test rows | Kept | Same reason as above |
+| Confusion matrix with precision, recall and F1 | Kept | Reported for every predictor, with a 95% CI for F1 |
+| Paired bootstrap of the F1 difference, reported as an interval | Kept | Our method |
+| Stratify the bootstrap by true class | Not done | With 12,834 rows the class mix of a plain resample barely moves; noted as a possible refinement |
+| Specificity, balanced accuracy, PR-AUC, ROC-AUC, calibration | Secondary, not added | F1 is the project metric; modeling already reports AP and AUC on validation |
+| Leakage audit: target, preprocessing, joins, duplicates, feature availability | Kept | Covered by the leakage checks below and the fit-on-train design of every stage |
+| Say that a random split within 2025 does not show future-year performance | Kept | Added to the limitations |
+
+**What the cross-critique added.** Both plans agreed on the core: F1 at a threshold frozen before testing, a paired bootstrap, "always predict 1" as a reference, and no changes after seeing test results. They differed in the details, and each critique caught something in the other:
+
+- Claude's plan added a baseline with its threshold tuned on validation, to separate "better model" from "better threshold". We added it.
+- Codex's critique warned that one of Claude's leakage follow-ups, retraining without suspicious features, would turn the test set into selection data if it were driven by test results. We ran all leakage checks on training and validation data only.
+- Codex also asked that the tuned-threshold baseline be labelled as a separate comparator chosen before testing. We did that.
+- Both critiques rejected switching the primary metric to PR-AUC at this stage.
+
+Working with both gave a stricter plan than either alone: our test protocol is the shared core, plus Claude's extra comparator and Codex's integrity rules.
 
 Other decisions:
 
@@ -122,4 +142,4 @@ Test: see the table under Direct LLM prediction **(final run)**.
 
 ## Selected implementation and limitations
 
-The testing code is in the Testing and Results-and-verification sections of the [final notebook](../../notebooks/final_pipeline.ipynb). Limitations: one train/validation/test split; the bootstrap resamples crashes, not days, although crashes on the same day share weather; probabilities are not calibrated; CatBoost's tree count and threshold vary slightly between machines; Codex was allowed to use Python to summarize the data, so its predictions combine LLM judgment with simple data analysis rather than pure in-context reasoning.
+The testing code is in the Testing and Results-and-verification sections of the [final notebook](../../notebooks/final_pipeline.ipynb). Limitations: one random train/validation/test split within 2025, so the results do not show performance on future years; the bootstrap resamples crashes, not days, although crashes on the same day share weather; probabilities are not calibrated; CatBoost's tree count and threshold vary slightly between machines; Codex was allowed to use Python to summarize the data, so its predictions combine LLM judgment with simple data analysis rather than pure in-context reasoning.
