@@ -21,3 +21,4 @@ We join crash records with borough, roadway, and weather data. We create fixed t
 - [Source code](src/README.md) — Shared pipeline and evaluation functions
 - [Prompt logs](prompts/README.md) — Claude and Codex prompts and responses
 - [Results](results/README.md) — Experiment notebooks, findings, and the improvement table
+- [Project presentation](<Project Presentation Slides.pdf>)
